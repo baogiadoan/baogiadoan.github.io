@@ -1,0 +1,732 @@
+/*******************************************************************************
+ * Site-local design layer - "modern research lab"
+ *
+ * Loaded last from assets/css/main.scss so it can override al_folio_core.
+ * Organised as: tokens -> base type -> navbar -> hero -> sections -> news ->
+ * publications -> footer -> motion/responsive.
+ ******************************************************************************/
+
+/* -----------------------------------------------------------------------------
+ * 1. Design tokens
+ * -------------------------------------------------------------------------- */
+
+:root {
+  /* Accent */
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-ring: rgba(79, 70, 229, 0.28);
+
+  /* Surfaces */
+  --surface: #f7f8fc;
+  --surface-raised: #ffffff;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+
+  /* Text */
+  --ink: #0f172a;
+  --ink-muted: #5b6577;
+  --ink-faint: #8a93a5;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 2px 4px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 4px 8px rgba(15, 23, 42, 0.05), 0 16px 48px rgba(15, 23, 42, 0.12);
+
+  /* Fonts */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Map the theme's own tokens onto the new accent */
+  --global-theme-color: var(--accent);
+  --global-hover-color: var(--accent-strong);
+  --global-text-color: var(--ink);
+  --global-text-color-light: var(--ink-muted);
+  --global-divider-color: var(--border);
+  --global-card-bg-color: var(--surface-raised);
+  --global-code-bg-color: rgba(79, 70, 229, 0.06);
+  --global-footer-bg-color: #0f1320;
+  --global-footer-text-color: #9aa3b8;
+  --global-footer-link-color: #ffffff;
+  --global-back-to-top-bg-color: rgba(15, 23, 42, 0.55);
+}
+
+html[data-theme="dark"] {
+  --accent: #818cf8;
+  --accent-strong: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --accent-ring: rgba(129, 140, 248, 0.34);
+
+  --surface: #0b0f19;
+  --surface-raised: #151a28;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --ink: #e7eaf2;
+  --ink-muted: #a2abbd;
+  --ink-faint: #818b9e;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.35), 0 16px 48px rgba(0, 0, 0, 0.55);
+
+  /* al_folio_core's own dark block sets these at a higher specificity than
+     :root, so every token the light mapping covers has to be restated here --
+     otherwise the theme's stock cyan accent and inverted footer leak through. */
+  --global-bg-color: var(--surface);
+  --global-code-bg-color: rgba(129, 140, 248, 0.1);
+  --global-theme-color: var(--accent);
+  --global-hover-color: var(--accent-strong);
+  --global-hover-text-color: #0b0f19;
+  --global-text-color: var(--ink);
+  --global-text-color-light: var(--ink-muted);
+  --global-divider-color: var(--border);
+  --global-card-bg-color: var(--surface-raised);
+  --global-distill-app-color: var(--ink-muted);
+  --global-footer-bg-color: #06080f;
+  --global-footer-text-color: var(--ink-muted);
+  --global-footer-link-color: #ffffff;
+  --global-newsletter-bg-color: var(--surface-raised);
+  --global-newsletter-text-color: var(--ink);
+  --global-back-to-top-bg-color: rgba(255, 255, 255, 0.16);
+  --global-back-to-top-text-color: #0b0f19;
+}
+
+/* -----------------------------------------------------------------------------
+ * 2. Base typography
+ * -------------------------------------------------------------------------- */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.68;
+  letter-spacing: -0.009em;
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  line-height: 1.22;
+  color: var(--ink);
+}
+
+p {
+  color: var(--ink);
+}
+
+strong,
+b {
+  font-weight: 620;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.16s ease;
+
+  &:hover {
+    color: var(--accent-strong);
+    text-decoration: none;
+  }
+}
+
+/* Body links get a restrained underline; nav/button links opt out below. */
+.post article a:not(.btn):not(.badge):not(.nav-link):not(.no-underline) {
+  background-image: linear-gradient(var(--accent-ring), var(--accent-ring));
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 0.18s ease,
+    color 0.16s ease;
+
+  &:hover {
+    background-image: linear-gradient(var(--accent), var(--accent));
+  }
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* -----------------------------------------------------------------------------
+ * 3. Navbar - glass, blurred, with an active pill
+ * -------------------------------------------------------------------------- */
+
+.navbar.navbar-light {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+
+  .navbar-brand {
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .navbar-nav .nav-item .nav-link {
+    color: var(--ink-muted);
+    font-size: 0.945rem;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    padding: 0.36rem 0.72rem;
+    border-radius: var(--r-pill);
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease;
+
+    &:hover {
+      color: var(--ink);
+      background-color: var(--accent-soft);
+    }
+  }
+
+  .navbar-nav .nav-item.active > .nav-link {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    font-weight: 580;
+
+    &:hover {
+      color: var(--accent-strong);
+    }
+  }
+}
+
+/* The theme draws an underline pseudo-element on nav links; the pill replaces it. */
+.navbar .nav-link::after {
+  display: none !important;
+}
+
+/* -----------------------------------------------------------------------------
+ * 4. Hero (about page header)
+ * -------------------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 208px);
+  gap: 2.75rem;
+  align-items: center;
+  padding: 2rem 0 2.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.25rem;
+}
+
+.hero-text {
+  min-width: 0;
+}
+
+.hero .post-title {
+  font-size: clamp(2.5rem, 6vw, 3.6rem);
+  font-weight: 720;
+  letter-spacing: -0.042em;
+  line-height: 1.04;
+  margin: 0 0 0.3rem;
+  color: var(--ink);
+}
+
+.hero .post-title .font-weight-bold {
+  font-weight: 720;
+}
+
+/* Accent rule under the name */
+.hero-rule {
+  width: 62px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  margin: 1rem 0 1.15rem;
+}
+
+.hero .desc {
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  margin: 0;
+  font-weight: 420;
+  letter-spacing: -0.014em;
+
+  a {
+    color: var(--ink);
+    font-weight: 560;
+    border-bottom: 1px solid var(--accent-ring);
+
+    &:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+  }
+}
+
+/* Quick-action buttons built from the theme's social icons */
+.hero-actions {
+  margin-top: 1.6rem;
+}
+
+.hero-actions .contact-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 1rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.16s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      color: var(--accent);
+      border-color: var(--accent-ring);
+      box-shadow: var(--shadow-md);
+    }
+
+    i {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+  }
+}
+
+.hero-note {
+  margin-top: 0.95rem;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+}
+
+/* Portrait */
+.hero-media {
+  min-width: 0;
+}
+
+.hero-media .profile-img {
+  position: relative;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  line-height: 0;
+
+  /* figure.liquid wraps the portrait in <figure><picture>; their default
+     margin and inline layout leave a blank strip inside the rounded card. */
+  figure,
+  picture {
+    display: block;
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.hero-media .more-info {
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.775rem;
+  line-height: 1.75;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+
+  p {
+    margin: 0;
+    color: inherit;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 5. Section headings
+ * -------------------------------------------------------------------------- */
+
+.post article > h2.section-label {
+  font-size: 1.05rem;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 3.25rem 0 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  a {
+    color: inherit;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+}
+
+.post article > h2.section-label:first-of-type {
+  margin-top: 2.5rem;
+}
+
+/* In-body headings on content pages */
+.post article h3 {
+  font-size: 1.3rem;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+/* -----------------------------------------------------------------------------
+ * 6. News - table rows rendered as cards
+ * -------------------------------------------------------------------------- */
+
+.news .table-responsive {
+  overflow: visible;
+}
+
+.news table.table,
+.news table.table tbody,
+.news table.table tr,
+.news table.table th,
+.news table.table td {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+}
+
+.news table.table {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.news table.table tbody {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.news table.table tr {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 0.95rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+}
+
+.news table.table th {
+  width: auto !important;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+.news table.table td {
+  font-size: 0.975rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* -----------------------------------------------------------------------------
+ * 7. Publications - cards
+ * -------------------------------------------------------------------------- */
+
+.publications {
+  margin-top: 0;
+}
+
+.publications ol.bibliography {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.publications ol.bibliography > li {
+  margin-bottom: 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1.3rem 1.4rem;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* Venue chip */
+  .abbr {
+    margin-bottom: 0.65rem;
+
+    abbr.badge {
+      display: inline-flex;
+      align-items: center;
+      width: auto !important;
+      background-color: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border: 1px solid var(--accent-ring);
+      border-radius: var(--r-pill) !important;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.65rem;
+      margin-bottom: 0.65rem;
+
+      a,
+      div {
+        color: var(--accent) !important;
+      }
+    }
+  }
+
+  /* Thumbnail */
+  .preview {
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    box-shadow: none;
+    width: 100%;
+  }
+
+  .title {
+    font-size: 1.065rem;
+    font-weight: 625;
+    letter-spacing: -0.022em;
+    line-height: 1.38;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .author {
+    font-size: 0.925rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+
+    > em {
+      font-style: normal;
+      font-weight: 625;
+      color: var(--ink);
+      border-bottom: 2px solid var(--accent-ring);
+    }
+
+    a {
+      border-bottom: 1px dashed var(--accent-ring);
+
+      &:hover {
+        border-bottom-style: solid;
+      }
+    }
+  }
+
+  .periodical {
+    font-size: 0.895rem;
+    color: var(--ink-faint);
+    margin-top: 0.15rem;
+  }
+
+  /* Link buttons -> chips */
+  .links {
+    margin-top: 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+
+    a.btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: var(--r-sm);
+      font-family: var(--font-mono);
+      font-size: 0.705rem;
+      font-weight: 500;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.6rem;
+      box-shadow: none;
+      transition:
+        color 0.16s ease,
+        border-color 0.16s ease,
+        background-color 0.16s ease;
+
+      &:hover {
+        color: var(--accent);
+        border-color: var(--accent-ring);
+        background: var(--accent-soft);
+      }
+    }
+  }
+}
+
+/* Year dividers on the full publications page */
+.publications h2.bibliography {
+  color: var(--ink-faint);
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-align: left;
+  margin-top: 2.5rem;
+  padding-top: 0;
+
+  span {
+    font-size: 0.78rem;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 8. Generic cards, blog list, footer
+ * -------------------------------------------------------------------------- */
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    border-color 0.18s ease;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+}
+
+footer.sticky-bottom,
+footer.fixed-bottom {
+  background: var(--global-footer-bg-color);
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  padding: 1.6rem 0;
+
+  .container {
+    color: var(--global-footer-text-color);
+  }
+
+  a {
+    color: var(--global-footer-link-color);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+
+    &:hover {
+      border-bottom-color: #fff;
+    }
+  }
+}
+
+/* Back-to-top button */
+#back-to-top {
+  border-radius: var(--r-pill);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Scroll progress bar picks up the accent */
+#progress {
+  background-color: var(--accent) !important;
+}
+
+/* -----------------------------------------------------------------------------
+ * 9. Responsive + motion
+ * -------------------------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-top: 2.25rem;
+  }
+
+  /* Natural reading order on narrow screens: name -> role -> actions ->
+     portrait -> affiliation. Floating the portrait to the top would strand the
+     mono affiliation block directly above the name. */
+  .hero-media {
+    max-width: 190px;
+  }
+
+  .hero .post-title {
+    font-size: clamp(2.1rem, 11vw, 2.75rem);
+  }
+
+  .publications ol.bibliography > li {
+    padding: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

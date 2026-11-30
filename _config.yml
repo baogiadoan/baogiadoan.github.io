@@ -17,7 +17,7 @@ footer_text: >
 keywords: trustworthy AI, adversarial machine learning, machine learning security, retrieval-augmented generation, RAG, large language models
 lang: en
 icon: 🤖
-apple_touch_icon: # image name in /assets/img/ (or a rooted path / absolute URL) used for iOS home-screen bookmarks; needs a real 180x180 PNG, since Safari ignores the emoji favicon above. Left empty, iOS falls back to a screenshot of the page.
+apple_touch_icon: apple-touch-icon.png # image name in /assets/img/ (or a rooted path / absolute URL) used for iOS home-screen bookmarks; needs a real 180x180 PNG, since Safari ignores the emoji favicon above. Left empty, iOS falls back to a screenshot of the page.
 
 url: https://www.baodoan.net
 baseurl:
@@ -103,7 +103,7 @@ posts_in_search: true
 bib_search: true
 
 # Dimensions
-max_width: 930px
+max_width: 1040px
 
 # -----------------------------------------------------------------------------
 # Open Graph & Schema.org
@@ -112,7 +112,7 @@ max_width: 930px
 # see https://schema.org/docs/faq.html for more information
 serve_og_meta: true
 serve_schema_org: true
-og_image: # The site-wide (default for all links) Open Graph preview image
+og_image: /assets/img/og-preview.png # The site-wide (default for all links) Open Graph preview image
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
@@ -330,7 +330,7 @@ jekyll-archives:
       categories: "/blog/:type/:name/"
 
 display_tags: []
-display_categories: ["ML Basics and Concepts", "AI Frontiers", "Reflections"]
+display_categories: ["ML Basics and Concepts", "AI Frontiers", "RL in LLM Post-Training", "Reflections"]
 
 # -----------------------------------------------------------------------------
 # Jekyll Scholar
@@ -527,7 +527,7 @@ third_party_libraries:
     version: "5.5.0"
   google_fonts:
     url:
-      fonts: "https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&display=swap"
+      fonts: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap"
   highlightjs:
     integrity:
       css:

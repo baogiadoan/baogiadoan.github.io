@@ -18,7 +18,7 @@ social: true
 
 announcements:
   enabled: true
-  scrollable: true
+  scrollable: false
   limit: 8
 
 latest_posts:
@@ -26,18 +26,6 @@ latest_posts:
   scrollable: true
   limit: 3
 ---
-
-<style>
-  .profile {
-    width: 50%;
-  }
-
-  @media (min-width: 576px) {
-    .profile {
-      width: 25%;
-    }
-  }
-</style>
 
 I am an **AI researcher** and Postdoctoral Research Fellow at UNSW Sydney. I build and
 evaluate reliable language-model systems for specialist domains, particularly where
