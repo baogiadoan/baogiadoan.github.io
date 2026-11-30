@@ -1,0 +1,248 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Reinforcement Learning for LLM Post-Training: Why Learn from Rewards? | Dr. Bao Gia Doan </title> <meta name="author" content="Bao Gia Doan"> <meta name="description" content="Why reinforcement learning belongs in LLM post-training, how it relates to supervised fine-tuning and preference learning, and a roadmap for the series."> <meta name="keywords" content="trustworthy AI, adversarial machine learning, machine learning security, retrieval-augmented generation, RAG, large language models"> <meta property="og:site_name" content="Dr. Bao Gia Doan"> <meta property="og:type" content="article"> <meta property="og:title" content="Dr. Bao Gia Doan | Reinforcement Learning for LLM Post-Training: Why Learn from Rewards?"> <meta property="og:url" content="https://www.baodoan.net/blog/2026/rl-in-llm-post-training-series/"> <meta property="og:description" content="Why reinforcement learning belongs in LLM post-training, how it relates to supervised fine-tuning and preference learning, and a roadmap for the series."> <meta property="og:image" content="https://www.baodoan.net/assets/img/og-preview.png"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Reinforcement Learning for LLM Post-Training: Why Learn from Rewards?"> <meta name="twitter:description" content="Why reinforcement learning belongs in LLM post-training, how it relates to supervised fine-tuning and preference learning, and a roadmap for the series."> <meta name="twitter:image" content="https://www.baodoan.net/assets/img/og-preview.png"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Bao Gia Doan"
+        },
+        "url": "https://www.baodoan.net/blog/2026/rl-in-llm-post-training-series/",
+        "@type": "BlogPosting",
+        "description": "Why reinforcement learning belongs in LLM post-training, how it relates to supervised fine-tuning and preference learning, and a roadmap for the series.",
+        "headline": "Reinforcement Learning for LLM Post-Training: Why Learn from Rewards?",
+        
+        "sameAs": [null,"https://github.com/baogiadoan","https://www.linkedin.com/in/baogiadoan","https://scholar.google.com/citations?user=IKf830cAAAAJ","https://twitter.com/baogiadoan"],
+        
+        "name": "Bao Gia Doan",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 1040px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%A4%96&lt;/text&gt;&lt;/svg&gt;"> <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=27e53dd7c0b44c59e8cc6c70c178d070"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://www.baodoan.net/blog/2026/rl-in-llm-post-training-series/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> <link rel="stylesheet" href="/assets/al_email_protect/css/email-protect.css"> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> Dr. Bao Gia Doan </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/teaching/">teaching </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">blog <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item "> <a class="nav-link" href="/contacts/">contact </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Reinforcement Learning for LLM Post-Training: Why Learn from Rewards?</h1> <p class="post-meta"> Created on October 01, 2026 </p> <p class="post-tags"> <a href="/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/blog/tag/llm"> <i class="fa-solid fa-hashtag fa-sm"></i> llm</a>   <a href="/blog/tag/reinforcement-learning"> <i class="fa-solid fa-hashtag fa-sm"></i> reinforcement-learning</a>   <a href="/blog/tag/post-training"> <i class="fa-solid fa-hashtag fa-sm"></i> post-training</a>   <a href="/blog/tag/rlhf"> <i class="fa-solid fa-hashtag fa-sm"></i> rlhf</a>   ·   <a href="/blog/category/rl-in-llm-post-training"> <i class="fa-solid fa-tag fa-sm"></i> RL in LLM Post-Training</a> </p> </header> <article class="post-content"> <div id="table-of-contents"> <ul id="toc" class="section-nav"> <li class="toc-entry toc-h2"><a href="#why-training-does-not-end-at-pretraining">Why training does not end at pretraining</a></li> <li class="toc-entry toc-h2"> <a href="#three-ways-to-shape-behavior">Three ways to shape behavior</a> <ul> <li class="toc-entry toc-h3"><a href="#supervised-fine-tuning-learn-from-demonstrations">Supervised fine-tuning: learn from demonstrations</a></li> <li class="toc-entry toc-h3"><a href="#preference-learning-learn-which-response-is-better">Preference learning: learn which response is better</a></li> <li class="toc-entry toc-h3"><a href="#reinforcement-learning-learn-from-evaluated-attempts">Reinforcement learning: learn from evaluated attempts</a></li> </ul> </li> <li class="toc-entry toc-h2"><a href="#a-worked-example-writing-a-function">A worked example: writing a function</a></li> <li class="toc-entry toc-h2"><a href="#what-rl-can-teachand-what-a-reward-cannot-tell-us">What RL can teach—and what a reward cannot tell us</a></li> <li class="toc-entry toc-h2"><a href="#the-series-roadmap">The series roadmap</a></li> <li class="toc-entry toc-h2"><a href="#how-to-read-the-series">How to read the series</a></li> </ul> </div> <hr> <div id="markdown-content"> <p>A language model can write a convincing explanation and still reach the wrong answer. It can produce valid-looking code that fails a test, or respond fluently while missing what the user actually asked. Learning to predict text gives a model a broad foundation, but the training signal does not directly measure all the qualities we want from an assistant.</p> <p>Post-training helps shape that foundation into useful behavior. One approach is to show the model examples of good responses. Another is to let it generate responses, evaluate them, and use that feedback to update how it responds in the future.</p> <p>That second idea is the starting point for <strong>reinforcement learning in LLM post-training</strong>. This series will explore how it works, where its learning signal comes from, and why optimizing a reward can both improve a model and create new failure modes.</p> <p>This first post is also the series index. The later articles will move from the foundations to algorithms, reasoning tasks, practical training, evaluation, and agents.</p> <h2 id="why-training-does-not-end-at-pretraining">Why training does not end at pretraining</h2> <p>In conventional autoregressive pretraining, a model learns to predict the next token from the tokens that precede it. Across a large corpus, that task can teach language, factual associations, programming patterns, and structures useful for reasoning.</p> <p>But predicting a continuation and satisfying a user’s request are different objectives. A corpus contains examples of helpful explanations alongside mistakes, arguments, fiction, and incomplete answers. Matching those patterns does not by itself specify which behavior an assistant should choose in a particular interaction.</p> <p>Consider a request to implement a function. Several responses may look plausible:</p> <ul> <li>code that resembles familiar solutions but fails on an edge case;</li> <li>a correct implementation that ignores the requested interface;</li> <li>a correct implementation that follows the interface and explains its assumptions.</li> </ul> <p>A next-token objective does not explicitly test these candidates against the user’s requirements. Post-training introduces signals that are closer to the desired behavior: demonstrations, preferences, correctness checks, or feedback from an environment.</p> <p>It does not replace the pretrained foundation. It changes the model’s behavior using that foundation, and the result depends on the starting model, the training tasks, the feedback signal, and the optimization procedure.</p> <h2 id="three-ways-to-shape-behavior">Three ways to shape behavior</h2> <p>Supervised fine-tuning, preference learning, and reinforcement learning are closely connected, but their training signals differ.</p> <table> <thead> <tr> <th>Approach</th> <th>Training signal</th> <th>What the update encourages</th> </tr> </thead> <tbody> <tr> <td>Supervised fine-tuning (SFT)</td> <td>A prompt paired with a target response</td> <td>Increasing the probability of the demonstrated response</td> </tr> <tr> <td>Direct preference optimization</td> <td>A prompt paired with preferred and dispreferred responses</td> <td>Favoring preferred responses under a preference-based objective</td> </tr> <tr> <td>Rollout-based RL</td> <td>Responses or interaction trajectories evaluated by a reward signal</td> <td>Increasing expected reward under the model’s policy</td> </tr> </tbody> </table> <p>To make the differences precise, let $x$ be a prompt, $y=(y_1,\ldots,y_T)$ a response including its end-of-sequence token, and $\theta$ the model parameters. Write $\pi_\theta(y\mid x)$ for the probability the model assigns to the response. Because generation proceeds one token at a time,</p> \[\pi_\theta(y\mid x)=\prod_{t=1}^{T}\pi_\theta(y_t\mid x,y_{&lt;t}).\] <p>Here, $y_{&lt;t}$ means the tokens generated before position $t$. This factorization connects a score for a whole response to the token probabilities the model produces.</p> <h3 id="supervised-fine-tuning-learn-from-demonstrations">Supervised fine-tuning: learn from demonstrations</h3> <p>With SFT, we provide an example of what the model should say. Training increases the likelihood of that response token by token.</p> <p>For a dataset $\mathcal{D}_{\mathrm{SFT}}$ of prompts and demonstrations, a standard objective is to minimize the negative log-likelihood:</p> \[\mathcal{L}_{\mathrm{SFT}}(\theta) =-\mathbb{E}_{(x,y)\sim\mathcal{D}_{\mathrm{SFT}}} \left[\sum_{t=1}^{T}\log\pi_\theta(y_t\mid x,y_{&lt;t})\right].\] <p>The expectation denotes an average over training examples. Lower loss means the model assigns higher probability to the demonstrated tokens, conditioned on the prompt and the preceding demonstration tokens.</p> <p>This is useful for teaching instruction-following conventions, response formats, and examples of desired behavior. The target is explicit: the training data supplies a response to imitate. However, a task may have many valid solutions, and producing a good demonstration may be harder than checking a proposed answer.</p> <h3 id="preference-learning-learn-which-response-is-better">Preference learning: learn which response is better</h3> <p>A reviewer may find it easier to compare two answers than to write an ideal answer from scratch. Preference data records those comparisons.</p> <p>In a classic RLHF pipeline, comparisons train a reward model, which then scores responses for an RL stage. The <a href="https://arxiv.org/abs/2203.02155" rel="external nofollow noopener" target="_blank">InstructGPT paper</a> demonstrates a pipeline combining supervised fine-tuning, human comparisons, and reinforcement learning.</p> <p>There are also ways to train directly on preference pairs. <a href="https://arxiv.org/abs/2305.18290" rel="external nofollow noopener" target="_blank">Direct Preference Optimization (DPO)</a> derives a preference objective from a KL-regularized reward optimization formulation and avoids an explicit reward-model training stage and an RL rollout loop in its original setup. We will study that connection without treating every preference method as the same training procedure.</p> <p>For DPO, let $y^+$ be the preferred response and $y^-$ the dispreferred response for the same prompt. Define the response’s log-probability change relative to a fixed reference policy $\pi_{\mathrm{ref}}$ as</p> \[s_\theta(x,y)=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}.\] <p>The <strong>reference policy</strong> $\pi_{\mathrm{ref}}$ is a frozen copy of a model used as a baseline. In a common setup, it is the SFT model at the start of preference training, and the trainable policy $\pi_\theta$ starts with the same weights. As training proceeds, $\theta$ changes while the reference weights stay fixed. The reference is not the human reviewer or a reward model: it assigns probabilities to responses, just as the trainable language model does.</p> <p>Why keep it? The reference records the starting model’s behavior. Comparing against it lets us measure <strong>what preference training changed</strong>, rather than simply which response was already more likely. In DPO, this comparison is built into the loss; in the RL objective below, the reference appears in an explicit KL penalty that makes large departures from its behavior costly.</p> <p>For example, suppose the reference assigns probabilities $0.10$ to $y^+$ and $0.20$ to $y^-$. Its odds for the preferred response are $0.5$. If the trained policy assigns $0.15$ to each, its odds become $1$, and the preference margin is $\log(1/0.5)=\log 2$. Training has doubled the odds toward the preferred response, even though the two responses now have equal probability. These are probabilities of two complete responses; the remaining probability belongs to other possible responses.</p> <p>The reference provides an anchor, not a guarantee that every starting behavior will be preserved. Its choice and the strength of regularization affect how much the trained model can change. We will examine that tradeoff in the article on KL regularization.</p> <p>The original DPO loss can then be written compactly as</p> \[\mathcal{L}_{\mathrm{DPO}}(\theta) =-\mathbb{E}_{(x,y^+,y^-)\sim\mathcal{D}_{\mathrm{pref}}} \left[\log\sigma\left(\beta\left[s_\theta(x,y^+)-s_\theta(x,y^-)\right]\right)\right].\] <p>The <strong>preference margin</strong> is the difference between the two relative scores:</p> \[\Delta_\theta=s_\theta(x,y^+)-s_\theta(x,y^-) =\log\frac{\pi_\theta(y^+\mid x)/\pi_\theta(y^-\mid x)} {\pi_{\mathrm{ref}}(y^+\mid x)/\pi_{\mathrm{ref}}(y^-\mid x)}.\] <p>This asks a comparative question: <strong>how much has the policy shifted the odds toward the preferred response, compared with the reference?</strong> A positive margin means those odds have shifted toward $y^+$; zero means the pair’s odds are unchanged; a negative margin means they have shifted toward $y^-$. It does not necessarily mean $y^+$ has a higher absolute probability than $y^-$.</p> <p>Why use a difference? A preference label tells us that one response is better than another, but does not supply an absolute quality score for either. The margin matches that information: it measures the separation between the two responses. Adding the same amount to both relative scores leaves their difference unchanged, so a common score increase cannot satisfy the preference objective by itself. Here, “margin” means a score gap; the original DPO loss does not impose a fixed minimum gap that must be reached.</p> <p>The <strong>sigmoid</strong>, $\sigma(z)=1/(1+e^{-z})$, turns that unbounded gap into a number between zero and one. Under DPO’s pairwise preference model,</p> \[P_\theta(y^+\succ y^-\mid x)=\sigma(\beta\Delta_\theta),\] <p>where $\succ$ means “is preferred to.” This is the model’s implied probability of the observed preference, rather than the probability of generating $y^+$. The positive parameter $\beta$ scales the margin before the sigmoid and is tied to the underlying KL-regularized formulation.</p> <p>For an illustration with $\beta=1$:</p> <table> <thead> <tr> <th>Margin $\Delta_\theta$</th> <th>Implied preference probability</th> <th>Pair loss $-\log\sigma(\Delta_\theta)$</th> </tr> </thead> <tbody> <tr> <td>$-2$</td> <td>$0.12$</td> <td>$2.13$</td> </tr> <tr> <td>$0$</td> <td>$0.50$</td> <td>$0.69$</td> </tr> <tr> <td>$2$</td> <td>$0.88$</td> <td>$0.13$</td> </tr> </tbody> </table> <p>At initialization, if the policy equals the reference, both relative scores are zero. The implied preference probability is therefore $0.5$, even if the reference already generates one response more often. The training label supplies the direction in which to move the odds.</p> <p>The negative log makes assigning a low probability to the observed preference costly. Increasing the margin raises that probability and lowers the loss. The sigmoid also makes the push diminish as a pair becomes well separated: for one pair, the loss derivative with respect to the margin is</p> \[\frac{\partial\ell}{\partial\Delta_\theta} =-\beta\left[1-\sigma(\beta\Delta_\theta)\right].\] <p>With $\beta=1$, its magnitude is about $0.88$ at margin $-2$ but only $0.12$ at margin $2$. Thus, a pair the model gets wrong receives a stronger push than one it already strongly favors. These are gradients with respect to the margin; actual parameter updates also depend on how the model’s scores change with its parameters and on other examples in the batch.</p> <p>The margin provides a relative training target, while the sigmoid and negative log provide a smooth way to optimize it. They do not make preference labels correct or remove the need for independent evaluation. Favoring $y^+$ can involve raising its probability, lowering $y^-$’s probability, or both.</p> <h3 id="reinforcement-learning-learn-from-evaluated-attempts">Reinforcement learning: learn from evaluated attempts</h3> <p>In rollout-based RL, the model generates an attempt, receives a reward, and is updated so that its policy achieves higher expected reward. A <strong>policy</strong> is the rule for choosing actions; for a language model, it includes the probability distribution over the next token given the current context.</p> <p>The reward might come from a learned preference model, a check of a final answer, a set of code tests, or success in an interactive task. These sources provide different information and have different weaknesses.</p> <p>Let $r(x,y)$ be the reward assigned to a response and $\mathcal{D}_x$ the training prompt distribution. A common regularized objective is to maximize</p> \[J(\theta)=\mathbb{E}_{x\sim\mathcal{D}_x} \left[ \mathbb{E}_{y\sim\pi_\theta(\cdot\mid x)}[r(x,y)] -\lambda D_{\mathrm{KL}}\left( \pi_\theta(\cdot\mid x)\,\Vert\,\pi_{\mathrm{ref}}(\cdot\mid x) \right) \right].\] <p>The first term rewards successful sampled responses. The second penalizes departure from a reference policy, with $\lambda\geq 0$ controlling its strength. The KL divergence compares response distributions; it is not a distance between model parameters. Later posts will explain how practical algorithms estimate and optimize these terms from sampled tokens.</p> <p>The key difference from SFT is inside the expectation: here $y$ is sampled from the policy being trained, rather than supplied as a demonstration. The reward evaluates that attempt without necessarily providing a target response to imitate.</p> <p>The distinction between <strong>RLHF</strong> and <strong>RL with verifiable rewards</strong> therefore concerns where feedback comes from. Human-preference-based reward models estimate qualities such as helpfulness. A verifier checks some property of an outcome. Neither label, by itself, tells us which policy optimization algorithm is used.</p> <h2 id="a-worked-example-writing-a-function">A worked example: writing a function</h2> <p>Suppose the task is to implement a function that returns the second-largest distinct integer in a list.</p> <p>With SFT, we provide a correct implementation as the target response. The model learns from that demonstration.</p> <p>With preference training, we might compare two implementations and prefer the one that handles duplicate values and documents what happens when fewer than two distinct values exist.</p> <p>With RL, the model samples implementations and an evaluator runs them against tests. An implementation that returns the wrong result for repeated values receives a lower reward than one that handles the tested cases correctly. The optimizer then uses the sampled responses and their rewards to update the policy.</p> <p>This is a conceptual description, not a rule that every token in a successful response should receive the same naive update. Turning a response-level score into useful token updates is part of the <strong>credit assignment</strong> problem we will examine later.</p> <p>The example also exposes a limitation: passing the reward evaluator is not proof of full correctness. If the tests omit negative numbers or ambiguous input cases, the model can receive a high score while producing an incomplete solution. Reward quality is part of the learning problem.</p> <h2 id="what-rl-can-teachand-what-a-reward-cannot-tell-us">What RL can teach—and what a reward cannot tell us</h2> <p>RL is especially interesting when we can evaluate a result without prescribing the exact response that must produce it. Several programs can pass the same tests; several solution paths can reach the same mathematical answer. Outcome feedback leaves room for the model to explore alternatives.</p> <p><a href="https://arxiv.org/abs/2402.03300" rel="external nofollow noopener" target="_blank">DeepSeekMath</a> is one concrete reference for studying this setting and introduces Group Relative Policy Optimization (GRPO), an algorithm we will cover in the series.</p> <p>But a reward is a measurement with a particular scope. A final-answer check may not assess the explanation. A preference model may favor persuasive language. An incomplete test suite may miss a bug. Improving that measurement can diverge from improving the behavior we actually care about.</p> <p>We will therefore keep three questions separate:</p> <ol> <li>Is the model earning more reward on its training tasks?</li> <li>Is it performing better on independent, held-out evaluations?</li> <li>Does that improvement transfer to the situations where we want to use it?</li> </ol> <p>Longer responses, higher training reward, and more convincing explanations do not answer all three questions. Evaluation must also account for inference-time sampling and compute: allowing more attempts can improve task success even without a change to the trained policy.</p> <h2 id="the-series-roadmap">The series roadmap</h2> <p>The reading order below is the plan for the series. This introduction is the first article; the remaining articles are planned, and links will be added as they are published.</p> <ol> <li> <strong>Why use RL after pretraining?</strong> This introduction: the role of post-training, demonstrations, preferences, rewards, and evaluation.</li> <li> <strong>LLM generation as a reinforcement learning problem.</strong> Tokens as actions, prompts and prefixes as states, policies, trajectories, and credit assignment.</li> <li> <strong>Policy gradients and actor–critic methods.</strong> REINFORCE, baselines, advantages, value functions, and how rewards become parameter updates.</li> <li> <strong>Where rewards come from.</strong> Human preferences, reward models, AI feedback, verifiable outcomes, and the limits of each signal.</li> <li> <strong>The classic RLHF pipeline.</strong> An end-to-end walkthrough from demonstrations and comparisons to reward modeling and policy optimization.</li> <li> <strong>PPO for language models.</strong> Probability ratios, clipping, value estimation, and the mechanics of a PPO training loop.</li> <li> <strong>KL regularization and the reference policy.</strong> Why constrain policy changes and how the constraint interacts with reward optimization.</li> <li> <strong>DPO and other direct preference methods.</strong> Their connection to RL objectives, their assumptions, and their differences from rollout-based training.</li> <li> <strong>GRPO and group-based policy optimization.</strong> Relative rewards, group baselines, and the tradeoffs of avoiding a learned value function.</li> <li> <strong>RL with verifiable rewards for reasoning.</strong> Math, code, outcome checking, and what a correct final result tells us about a solution.</li> <li> <strong>Credit assignment in long reasoning traces.</strong> Sparse rewards, process supervision, and intermediate feedback.</li> <li> <strong>Exploration, sampling, and the rollout budget.</strong> Diversity, temperature, response length, and the number of attempts used during training.</li> <li> <strong>Reward hacking and training instability.</strong> Evaluator exploitation, length biases, policy collapse, and misleading reward improvements.</li> <li> <strong>Building a practical RL post-training loop.</strong> Generation, scoring, updates, batching, monitoring, and a small reproducible experiment.</li> <li> <strong>Evaluating what the model actually learned.</strong> Generalization, robustness, capability retention, and separating training gains from inference-time compute.</li> <li> <strong>RL for tool use and agents.</strong> Multi-turn trajectories, environment feedback, delayed rewards, and learning from task completion.</li> </ol> <h2 id="how-to-read-the-series">How to read the series</h2> <p>The early posts will assume familiarity with basic machine learning, probability, and gradient-based optimization, but no prior experience implementing RL. The <a href="/blog/2026/ml-basics-and-concepts-series/">ML Basics and Concepts series</a> provides complementary background on generalization and evaluation.</p> <p>The technical articles will pair intuition with key equations, worked examples, and practical failure modes. We will introduce notation when it becomes useful and trace how each objective connects to an actual training update. The goal is to make it possible to read an algorithm, understand its assumptions, and identify what evidence would support a claim that it improved a model.</p> <p>The next article will start with the object being optimized: a language model viewed as a policy that chooses tokens one step at a time.</p> </div> </article> <br> <hr> <br> <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2> <p class="mb-2">Here are some more articles you might like to read next:</p> <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]"> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/what-makes-an-ai-system-agentic/">What Makes an AI System Agentic?</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/why-blog-why-now/">Why Blog? Why Now?</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/ai-frontiers-series/">The AI Frontiers Series: From Models That Answer to Systems That Act</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/train-validation-and-test-sets/">Train, Validation, and Test Sets: Measuring Generalization Correctly</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/bias-and-variance/">Bias and Variance: Understanding Underfitting and Overfitting</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/ml-basics-and-concepts-series/">The ML Basics and Concepts Series</a> </li> </ul> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Bao Gia Doan. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> and <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="external nofollow noopener">al-folio</a>. Hosted by GitHub Pages. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "Selected publications in trustworthy AI, adversarial machine learning, and machine learning security.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-teaching",
+          title: "teaching",
+          description: "Teaching and student supervision by Dr. Bao Gia Doan.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/teaching/";
+          },
+        },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Curriculum vitae of Dr. Bao Gia Doan.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-contact",
+          title: "contact",
+          description: "Contact Dr. Bao Gia Doan at UNSW Sydney.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/contacts/";
+          },
+        },{id: "post-reinforcement-learning-for-llm-post-training-why-learn-from-rewards",
+        
+          title: "Reinforcement Learning for LLM Post-Training: Why Learn from Rewards?",
+        
+        description: "Why reinforcement learning belongs in LLM post-training, how it relates to supervised fine-tuning and preference learning, and a roadmap for the series.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/rl-in-llm-post-training-series/";
+          
+        },
+      },{id: "post-what-makes-an-ai-system-agentic",
+        
+          title: "What Makes an AI System Agentic?",
+        
+        description: "A practical guide to the difference between models, workflows, and agents—and to the feedback loop, tools, state, and safeguards that make agency possible.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/what-makes-an-ai-system-agentic/";
+          
+        },
+      },{id: "post-why-blog-why-now",
+        
+          title: "Why Blog? Why Now?",
+        
+        description: "Writing as a way to filter the noise, keep knowledge alive, and sharpen the mind in an age of abundant information and generative AI.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/why-blog-why-now/";
+          
+        },
+      },{id: "post-the-ai-frontiers-series-from-models-that-answer-to-systems-that-act",
+        
+          title: "The AI Frontiers Series: From Models That Answer to Systems That Act",
+        
+        description: "A roadmap for exploring agentic AI, reasoning, memory, tool use, multimodal systems, efficient models, evaluation, and safety.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/ai-frontiers-series/";
+          
+        },
+      },{id: "post-train-validation-and-test-sets-measuring-generalization-correctly",
+        
+          title: "Train, Validation, and Test Sets: Measuring Generalization Correctly",
+        
+        description: "How to split data, prevent leakage, choose models, and obtain an honest estimate of performance on unseen examples.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/train-validation-and-test-sets/";
+          
+        },
+      },{id: "post-bias-and-variance-understanding-underfitting-and-overfitting",
+        
+          title: "Bias and Variance: Understanding Underfitting and Overfitting",
+        
+        description: "How bias, variance, and Bayes error explain a model&#39;s generalization error—and what training and validation results can tell us.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/bias-and-variance/";
+          
+        },
+      },{id: "post-the-ml-basics-and-concepts-series",
+        
+          title: "The ML Basics and Concepts Series",
+        
+        description: "A guided series on the core ideas that shape how machine learning models learn, generalize, and fail.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/ml-basics-and-concepts-series/";
+          
+        },
+      },{id: "news-presented-bayesian-learned-models-can-detect-adversarial-malware-for-free-https-link-springer-com-chapter-10-1007-978-3-031-70879-4-3-at-esorics-2024-in-bydgoszcz-poland",
+          title: 'Presented [“Bayesian Learned Models Can Detect Adversarial Malware for Free”](https://link.springer.com/chapter/10.1007/978-3-031-70879-4_3) at ESORICS 2024...',
+          description: "",
+          section: "News",},{id: "news-presented-on-the-credibility-of-backdoor-attacks-against-object-detectors-in-the-physical-world-https-arxiv-org-abs-2408-12122-at-acsac-2024-in-hawaii",
+          title: 'Presented [“On the Credibility of Backdoor Attacks Against Object Detectors in the Physical...',
+          description: "",
+          section: "News",},{id: "news-our-paper-bayesian-low-rank-learning-bella-a-practical-approach-to-bayesian-neural-networks-https-arxiv-org-abs-2407-20891-was-accepted-to-aaai-2025",
+          title: 'Our paper, [“Bayesian Low-Rank LeArning (Bella): A Practical Approach to Bayesian Neural Networks”](https://arxiv.org/abs/2407.20891),...',
+          description: "",
+          section: "News",},{id: "news-attended-adstar-2026-https-www-dst-defence-gov-au-event-adstar-2026-australian-defence-science-technology-and-research-summit-in-adelaide-australia-from-4-6-august-2026",
+          title: 'Attended [ADSTAR 2026](https://www.dst.defence.gov.au/event/adstar-2026-australian-defence-science-technology-and-research-summit) in Adelaide, Australia, from 4–6 August 2026.',
+          description: "",
+          section: "News",},{id: "news-our-paper-didact-a-cross-domain-capability-discovery-system-for-defence-https-arxiv-org-abs-2606-06942-was-accepted-to-cikm-2026-https-cikm2026-diag-uniroma1-it",
+          title: 'Our paper, [“Didact: A Cross-Domain Capability Discovery System for Defence”](https://arxiv.org/abs/2606.06942), was accepted to...',
+          description: "",
+          section: "News",},{id: "news-our-paper-a-benchmark-construction-and-evaluation-framework-for-specialist-domains-case-study-on-defense-related-documents-https-arxiv-org-abs-2604-17943-was-accepted-as-a-main-paper-at-emnlp-2026-https-2026-emnlp-org-in-budapest-hungary",
+          title: 'Our paper, [“A Benchmark Construction and Evaluation Framework for Specialist Domains: Case Study...',
+          description: "",
+          section: "News",},{id: "news-attended-and-presented-a-benchmark-construction-and-evaluation-framework-for-specialist-domains-case-study-on-defense-related-documents-https-arxiv-org-abs-2604-17943-at-emnlp-2026-https-2026-emnlp-org-in-budapest-hungary-from-24-29-october-2026",
+          title: 'Attended and presented [“A Benchmark Construction and Evaluation Framework for Specialist Domains: Case...',
+          description: "",
+          section: "News",},{id: "news-our-paper-shrek-scoring-hop-chains-for-retrieval-of-evidence-over-knowledge-graphs-https-alta2026-alta-asn-au-assets-papers-archival-19-shrek-scoring-hop-chains-fo-pdf-was-accepted-to-alta-2026-https-alta2026-alta-asn-au-in-melbourne-australia",
+          title: 'Our paper, [“SHREK: Scoring Hop-chains for Retrieval of Evidence over Knowledge Graphs”](https://alta2026.alta.asn.au/assets/papers/archival/19_SHREK_Scoring_Hop_chains_fo.pdf), was...',
+          description: "",
+          section: "News",},{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/assets/pdf/Bao_Gia_Doan_CV.pdf", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/baogiadoan", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/baogiadoan", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=IKf830cAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-x',
+        title: 'X',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://twitter.com/baogiadoan", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script defer src="/assets/al_email_protect/js/email-protect.js"></script> </body> </html>
